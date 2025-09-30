@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zayan's Birthday Game</title>
+<style>
+  body {
+    margin: 0;
+    background: linear-gradient(180deg,#0d1b2a,#1b263b);
+    color: #fff;
+    font-family: "Segoe UI", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+  }
+  #game {
+    width: 90%;
+    max-width: 900px;
+    background: rgba(0,0,0,0.6);
+    border: 2px solid #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    display: flex;
+    gap: 20px;
+  }
+  #portrait {
+    width: 200px;
+    height: 300px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .9rem;
+    color: #ccc;
+    text-align: center;
+  }
+  #dialogueBox {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #name { font-weight: bold; font-size: 1.2rem; margin-bottom: 10px; color: #ffd166; }
+  #dialogue { font-size: 1.1rem; min-height: 120px; margin-bottom: 20px; }
+  #nextBtn, .choiceBtn {
+    background: #e94560;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    font-size: 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 6px;
+    align-self: flex-start;
+  }
+  #nextBtn:hover, .choiceBtn:hover { background: #ff4d6d; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <div id="game">
+    <div id="portrait">[No Image]</div>
+    <div id="dialogueBox">
+      <div id="name">System</div>
+      <div id="dialogue">Click start to begin...</div>
+      <button id="nextBtn">Start</button>
+      <div id="choices" class="hidden"></div>
+    </div>
+  </div>
+
+<script>
+/* === STORY DATA === */
+const story = [
+  { type:"line", name:"System", text:"Welcome to Zayan’s Birthday Story!", img:"" },
+  { type:"line", name:"Ayan Shah", text:"Yo Zayan, happy birthday! 🥳", img:"ayan.png" },
+  { type:"line", name:"Zayan (You)", text:"Thanks, Ayan. Feels good being the star today 😎", img:"zayan.png" },
+  { type:"line", name:"Osaka", text:"Wait… am I Osaka or Pablo? I’m confused…", img:"osaka.png" },
+  { type:"line", name:"Pablo", text:"No bro, you’re ME. I’m Pablo. You’re Osaka. …or maybe I’m Osaka?", img:"pablo.png" },
+  { type:"choice", text:"How does Zayan react to their identity crisis?", options:[
+    { label:"Laugh it off 😂", goto:6 },
+    { label:"Get genuinely concerned 😨", goto:8 }
+  ]},
+  { type:"line", name:"Zayan (You)", text:"LOL guys, chill. You can be whoever you want today, it’s my birthday 🎂", img:"zayan.png" },
+  { type:"line", name:"Ayan Shah", text:"Haha, that’s the spirit!", img:"ayan.png" },
+  { type:"line", name:"Zayan (You)", text:"Wait… what if they’re both Osaka AND Pablo at once?", img:"zayan.png" },
+  { type:"line", name:"Osaka", text:"…bro my brain hurts.", img:"osaka.png" },
+  { type:"line", name:"Pablo", text:"Same. Can we just eat cake?", img:"pablo.png" },
+  { type:"line", name:"System", text:"🎉 The End. Reload to replay different paths!", img:"" }
+];
+/* ================== */
+
+let index = 0;
+const nameBox = document.getElementById("name");
+const dialogueBox = document.getElementById("dialogue");
+const portraitBox = document.getElementById("portrait");
+const btn = document.getElementById("nextBtn");
+const choicesBox = document.getElementById("choices");
+
+function showLine(line) {
+  nameBox.textContent = line.name;
+  dialogueBox.textContent = line.text;
+  if (line.img) {
+    portraitBox.style.background = `url(${line.img}) center/cover no-repeat`;
+    portraitBox.textContent = "";
+  } else {
+    portraitBox.style.background = "rgba(255,255,255,0.1)";
+    portraitBox.textContent = "[No Image]";
+  }
+}
+
+function showChoice(choice) {
+  dialogueBox.textContent = choice.text;
+  choicesBox.innerHTML = "";
+  choice.options.forEach(opt=>{
+    const b = document.createElement("button");
+    b.textContent = opt.label;
+    b.className = "choiceBtn";
+    b.onclick = ()=>{ 
+      index = opt.goto; 
+      choicesBox.classList.add("hidden");
+      btn.classList.remove("hidden");
+      nextLine();
+    };
+    choicesBox.appendChild(b);
+  });
+  choicesBox.classList.remove("hidden");
+  btn.classList.add("hidden");
+}
+
+function nextLine() {
+  if (index < story.length) {
+    const part = story[index];
+    index++;
+    if (part.type === "line") {
+      showLine(part);
+    } else if (part.type === "choice") {
+      showChoice(part);
+    }
+  } else {
+    dialogueBox.textContent = "🎉 Story over! Reload page to play again.";
+    btn.style.display = "none";
+    choicesBox.classList.add("hidden");
+  }
+}
+
+btn.addEventListener("click", nextLine);
+</script>
+</body>
+</html>
+
